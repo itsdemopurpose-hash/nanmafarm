@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>നന്മ ഫാം — Incubator Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+Chettan+2:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-2: #eef2f7;
+      --text: #111827;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #7c3aed;
+      --accent-soft: #f3e8ff;
+      --accent-green: #16a34a;
+      --danger: #dc2626;
+      --warning: #d97706;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 10% 10%, #ede9fe 0%, transparent 40%),
+        radial-gradient(circle at 90% 90%, #e0f2fe 0%, transparent 40%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 18px 60px;
+      overflow-x: hidden;
+    }
+
+    .container { max-width: 1020px; margin: 0 auto; }
+
+    /* Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 26px;
+      padding: 18px 24px;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05);
+      animation: slideDown 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-family: 'Baloo Chettan 2', sans-serif;
+      font-size: 2.3rem;
+      font-weight: 800;
+      line-height: 1.1;
+      background: linear-gradient(135deg, #4c1d95 0%, #7c3aed 55%, #db2777 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: 0.5px;
+    }
+    .brand span {
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .today-pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: inline-flex;
+      background: var(--surface-2);
+      padding: 5px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      gap: 4px;
+    }
+
+    .nav-tab {
+      border: none;
+      background: transparent;
+      padding: 9px 18px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-tab.active {
+      background: var(--surface);
+      color: var(--accent);
+      box-shadow: 0 4px 12px rgba(124, 58, 237, 0.15);
+      transform: scale(1.03);
+    }
+
+    .nav-tab:hover:not(.active) { color: var(--text); }
+
+    /* View Containers */
+    .view-section {
+      display: none;
+    }
+    .view-section.active {
+      display: block;
+      animation: viewEnter 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes viewEnter {
+      from { opacity: 0; transform: translateY(20px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .hint {
+      text-align: center;
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 18px;
+      font-weight: 500;
+      transition: opacity 0.3s ease;
+    }
+
+    /* Incubator Grid with Spotlight / Bounce Animation */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 24px;
+      margin-bottom: 30px;
+    }
+
+    .inc-card {
+      border-radius: 24px;
+      overflow: hidden;
+      cursor: pointer;
+      border: 3px solid rgba(255, 255, 255, 0.9);
+      background: var(--surface);
+      position: relative;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+      transition:
+        transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1),
+        opacity 0.4s ease,
+        filter 0.4s ease,
+        box-shadow 0.4s ease,
+        border-color 0.3s ease;
+      animation: cardEntrance 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+    }
+
+    .inc-card:nth-child(1) { animation-delay: 0.05s; }
+    .inc-card:nth-child(2) { animation-delay: 0.14s; }
+    .inc-card:nth-child(3) { animation-delay: 0.23s; }
+
+    @keyframes cardEntrance {
+      from { opacity: 0; transform: translateY(35px) scale(0.92); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Hover when nothing is selected */
+    .grid:not(.has-selection) .inc-card:hover {
+      transform: translateY(-10px) scale(1.02);
+      box-shadow: 0 22px 42px rgba(15, 23, 42, 0.15);
+    }
+
+    /* Selected / Highlighted Spotlight Card */
+    .inc-card.selected {
+      transform: scale(1.08) translateY(-10px);
+      z-index: 10;
+      border-color: var(--accent);
+      box-shadow:
+        0 28px 55px rgba(124, 58, 237, 0.28),
+        0 0 0 4px rgba(124, 58, 237, 0.15);
+    }
+
+    /* Dim & Blur Unselected Cards */
+    .grid.has-selection .inc-card:not(.selected) {
+      opacity: 0.32;
+      filter: blur(2.5px) grayscale(0.45);
+      transform: scale(0.91);
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.04);
+    }
+
+    .grid.has-selection .inc-card:not(.selected):hover {
+      opacity: 0.72;
+      filter: blur(0px) grayscale(0.1);
+      transform: scale(0.96);
+    }
+
+    .inc-top {
+      padding: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      min-height: 68px;
+      color: #ffffff;
+    }
+
+    .inc-bottom {
+      padding: 20px;
+      min-height: 126px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: #ffffff;
+    }
+
+    .inc-title { font-weight: 800; font-size: 1.18rem; letter-spacing: 0.2px; }
+    .inc-meta { font-size: 0.88rem; opacity: 0.94; margin-top: 4px; font-weight: 500; }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+
+    .status-on {
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(6px);
+      color: #fef08a;
+      border: 1px solid rgba(254, 240, 138, 0.8);
+      box-shadow: 0 0 14px rgba(254, 240, 138, 0.35);
+    }
+
+    .status-off {
+      background: rgba(0, 0, 0, 0.28);
+      color: #e2e8f0;
+    }
+
+    .siren { display: inline-block; animation: sirenPulse 1.1s infinite ease-in-out; }
+    @keyframes sirenPulse {
+      0%, 100% { transform: scale(1) rotate(0deg); opacity: 1; }
+      50% { transform: scale(1.28) rotate(-8deg); opacity: 0.75; }
+    }
+
+    /* Animated Pop-up Detail Panel */
+    .panel-wrapper {
+      display: none;
+      margin-bottom: 28px;
+    }
+    .panel-wrapper.open {
+      display: block;
+      animation: springPopUp 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes springPopUp {
+      from { opacity: 0; transform: translateY(35px) scale(0.92); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: 0 24px 50px rgba(15, 23, 42, 0.08);
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--surface-2);
+    }
+    .panel-header h2 { margin: 0; font-size: 1.35rem; color: var(--text); }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 7px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      font-size: 0.95rem;
+      font-weight: 500;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.14);
+      background: #ffffff;
+    }
+
+    .egg-stepper { display: flex; align-items: center; gap: 14px; }
+    .egg-stepper button {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      border: none;
+      font-size: 1.5rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: white;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+    }
+    .egg-stepper button:hover { transform: scale(1.08); }
+    .egg-stepper button:active { transform: scale(0.88); }
+    .btn-minus { background: var(--danger); box-shadow: 0 6px 14px rgba(220, 38, 38, 0.25); }
+    .btn-plus { background: var(--accent-green); box-shadow: 0 6px 14px rgba(22, 163, 74, 0.25); }
+
+    .egg-count-display {
+      font-size: 2rem;
+      font-weight: 800;
+      min-width: 62px;
+      text-align: center;
+      color: var(--text);
+    }
+
+    .count-pop {
+      animation: numberPop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes numberPop {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.32); color: var(--accent); }
+      100% { transform: scale(1); }
+    }
+
+    .dates-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 14px;
+      margin: 24px 0;
+    }
+
+    .date-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .date-box:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 20px rgba(15, 23, 42, 0.06);
+    }
+    .date-box .label { font-size: 0.78rem; font-weight: 600; color: var(--muted); }
+    .date-box .value { font-size: 1.08rem; font-weight: 800; margin-top: 5px; color: var(--text); }
+    .date-box .sub { font-size: 0.78rem; font-weight: 600; color: var(--warning); margin-top: 4px; }
+
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 20px; }
+    .btn {
+      padding: 12px 20px;
+      border-radius: 12px;
+      border: none;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.92rem;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, opacity 0.2s ease;
+    }
+    .btn:hover { transform: translateY(-2px); opacity: 0.95; }
+    .btn:active { transform: scale(0.95); }
+    .btn-primary { background: var(--accent-green); color: white; box-shadow: 0 6px 16px rgba(22, 163, 74, 0.25); }
+    .btn-purple { background: var(--accent); color: white; box-shadow: 0 6px 16px rgba(124, 58, 237, 0.28); }
+    .btn-danger { background: var(--danger); color: white; box-shadow: 0 6px 16px rgba(220, 38, 38, 0.22); }
+    .btn-secondary { background: var(--surface-2); color: #334155; }
+
+    .hidden { display: none; }
+    .custom-days { margin-top: 12px; padding-top: 16px; border-top: 1.5px dashed var(--border); }
+
+    .log-section { margin-top: 24px; border-top: 1px solid var(--surface-2); padding-top: 16px; }
+    .log-list { font-size: 0.86rem; color: var(--muted); max-height: 140px; overflow-y: auto; }
+    .log-item { padding: 6px 0; border-bottom: 1px solid var(--surface-2); }
+
+    /* Summary View Card */
+    .summary-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.07);
+    }
+    .summary-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 22px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--surface-2);
+    }
+    .summary-top h2 {
+      margin: 0;
+      font-size: 1.4rem;
+      font-family: 'Baloo Chettan 2', sans-serif;
+    }
+    .total-badge {
+      background: linear-gradient(135deg, #6d28d9, #9333ea);
+      color: white;
+      padding: 11px 20px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 1rem;
+      box-shadow: 0 8px 20px rgba(124, 58, 237, 0.25);
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    th, td { text-align: left; padding: 13px 12px; border-bottom: 1px solid var(--surface-2); }
+    th { color: var(--muted); font-weight: 700; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.5px; background: #f8fafc; }
+    tr { transition: background 0.2s ease; }
+    tbody tr:hover { background: #f8fafc; }
+    .empty-msg { color: var(--muted); font-size: 0.95rem; padding: 24px 0; text-align: center; }
+
+    /* Modal for Recording Hatch */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(6px);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop.show {
+      display: flex;
+      animation: fadeIn 0.25s ease;
+    }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 28px;
+      width: 100%;
+      max-width: 410px;
+      box-shadow: 0 25px 60px rgba(15, 23, 42, 0.2);
+      animation: springPopUp 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .modal h3 { margin-top: 0; font-size: 1.3rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>നന്മ ഫാം</h1>
+        <span>Incubator & Hatch Tracking System</span>
+      </div>
+      <div class="header-right">
+        <div class="today-pill" id="todayDisplay"></div>
+        <div class="nav-tabs">
+          <button class="nav-tab active" id="tabIncubators" onclick="switchView('incubators')">🥚 Incubators</button>
+          <button class="nav-tab" id="tabSummary" onclick="switchView('summary')">📊 സമ്മറി</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- VIEW 1: Incubators -->
+    <div id="viewIncubators" class="view-section active">
+      <div class="hint" id="gridHint">Click any incubator to highlight & open details. Click again to deselect.</div>
+      <div class="grid" id="incubatorGrid"></div>
+
+      <!-- Animated Pop-up Detail Panel -->
+      <div class="panel-wrapper" id="panelWrapper">
+        <div class="panel" id="panelContent"></div>
+      </div>
+    </div>
+
+    <!-- VIEW 2: Separate Summary Option -->
+    <div id="viewSummary" class="view-section">
+      <div class="summary-card">
+        <div class="summary-top">
+          <h2>Hatch Summary (വിരിഞ്ഞ കുഞ്ഞുങ്ങളുടെ കണക്ക്)</h2>
+          <div class="total-badge" id="totalChicksBadge">Total Hatched: 0 Chicks</div>
+        </div>
+        <div id="summaryContent"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Record Hatch Modal -->
+  <div class="modal-backdrop" id="hatchModal">
+    <div class="modal">
+      <h3>Record Hatch Result</h3>
+      <p style="font-size:0.9rem;color:#64748b;margin-top:0;">How many chicks hatched in this batch?</p>
+      <div class="egg-stepper" style="justify-content:center;margin:22px 0;">
+        <button type="button" class="btn-minus" onclick="stepHatchCount(-1)">−</button>
+        <span class="egg-count-display" id="hatchCountInput">0</span>
+        <button type="button" class="btn-plus" onclick="stepHatchCount(1)">+</button>
+      </div>
+      <label>Hatch Date</label>
+      <input type="date" id="hatchDateInput" style="margin-bottom:20px;" />
+      <div class="actions" style="justify-content:flex-end;">
+        <button class="btn btn-secondary" onclick="closeHatchModal()">Cancel</button>
+        <button class="btn btn-purple" onclick="confirmHatch()">Save to Summary</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const INCUBATORS = [
+      {
+        id: 'inc1',
+        name: 'Incubator 1',
+        subtitle: 'Black Top / Dark Red Bottom',
+        topColor: '#1f2937',
+        bottomColor: '#8b1e24'
+      },
+      {
+        id: 'inc2',
+        name: 'Incubator 2',
+        subtitle: 'Full Red',
+        topColor: '#dc2626',
+        bottomColor: '#b91c1c'
+      },
+      {
+        id: 'inc3',
+        name: 'Incubator 3',
+        subtitle: 'Dark Ink Blue',
+        topColor: '#1e3a8a',
+        bottomColor: '#172554'
+      }
+    ];
+
+    const STORAGE_KEY = 'nanma_farm_v3';
+    let selectedId = null;
+    let currentView = 'incubators';
+
+    function loadData() {
+      const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('nanma_farm_v2');
+      if (saved) return JSON.parse(saved);
+      return {
+        incubators: {
+          inc1: { active: false },
+          inc2: { active: false },
+          inc3: { active: false }
+        },
+        history: []
+      };
+    }
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    let state = loadData();
+
+    function switchView(view) {
+      currentView = view;
+      document.getElementById('tabIncubators').classList.toggle('active', view === 'incubators');
+      document.getElementById('tabSummary').classList.toggle('active', view === 'summary');
+      document.getElementById('viewIncubators').classList.toggle('active', view === 'incubators');
+      document.getElementById('viewSummary').classList.toggle('active', view === 'summary');
+      if (view === 'summary') renderSummary();
+    }
+
+    function popElement(el) {
+      if (!el) return;
+      el.classList.remove('count-pop');
+      void el.offsetWidth;
+      el.classList.add('count-pop');
+    }
+
+    function addDays(dateStr, days) {
+      const d = new Date(dateStr + 'T00:00:00');
+      d.setDate(d.getDate() + Number(days));
+      return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    function daysElapsed(dateStr) {
+      const start = new Date(dateStr + 'T00:00:00');
+      const now = new Date();
+      now.setHours(0, 0, 0, 0);
+      return Math.floor((now - start) / (1000 * 60 * 60 * 24));
+    }
+
+    function formatToday() {
+      return new Date().toLocaleDateString('en-IN', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    function renderGrid() {
+      const grid = document.getElementById('incubatorGrid');
+      const hint = document.getElementById('gridHint');
+      grid.className = selectedId ? 'grid has-selection' : 'grid';
+      hint.textContent = selectedId
+        ? 'Click the highlighted incubator again to deselect, or choose another one.'
+        : 'Click any incubator to highlight & open details.';
+
+      grid.innerHTML = '';
+
+      INCUBATORS.forEach(inc => {
+        const data = state.incubators[inc.id] || { active: false };
+        const isSelected = inc.id === selectedId;
+        const card = document.createElement('div');
+        card.className = `inc-card ${isSelected ? 'selected' : ''}`;
+        card.onclick = () => {
+          selectedId = (selectedId === inc.id) ? null : inc.id;
+          render();
+        };
+
+        const badge = data.active
+          ? `<span class="status-badge status-on"><span class="siren">🚨</span> ON</span>`
+          : `<span class="status-badge status-off">OFF</span>`;
+
+        const summary = data.active
+          ? `<div class="inc-meta">${data.eggType === 'chicken' ? 'Chicken' : 'Custom'} • Day ${daysElapsed(data.startDate) + 1}</div>
+             <div style="font-size:1.6rem;font-weight:800;margin-top:6px;">${data.currentCount} Eggs</div>`
+          : `<div class="inc-meta">Empty / Idle</div>
+             <div style="font-size:0.95rem;opacity:0.85;margin-top:6px;">Tap to start a batch</div>`;
+
+        card.innerHTML = `
+          <div class="inc-top" style="background:${inc.topColor};">
+            <div class="inc-title">${inc.name}</div>
+            ${badge}
+          </div>
+          <div class="inc-bottom" style="background:${inc.bottomColor};">
+            <div style="font-size:0.78rem;opacity:0.9;">${inc.subtitle}</div>
+            ${summary}
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function renderPanel() {
+      const wrapper = document.getElementById('panelWrapper');
+      const panel = document.getElementById('panelContent');
+
+      if (!selectedId) {
+        wrapper.classList.remove('open');
+        return;
+      }
+
+      wrapper.classList.remove('open');
+      void wrapper.offsetWidth;
+      wrapper.classList.add('open');
+
+      const inc = INCUBATORS.find(i => i.id === selectedId);
+      const data = state.incubators[selectedId] || { active: false };
+
+      if (!data.active) {
+        const today = new Date().toISOString().split('T')[0];
+        panel.innerHTML = `
+          <div class="panel-header">
+            <h2>${inc.name} — Start New Batch</h2>
+            <button class="btn btn-secondary" onclick="selectedId=null;render();">Close</button>
+          </div>
+          <div class="form-grid">
+            <div>
+              <label>Egg Type</label>
+              <select id="newEggType" onchange="toggleCustomDays()">
+                <option value="chicken">Chicken (Scan Day 7, Stop Turn Day 18, Hatch Day 21)</option>
+                <option value="custom">Other (Custom Days)</option>
+              </select>
+            </div>
+            <div>
+              <label>Start Date</label>
+              <input type="date" id="newStartDate" value="${today}" />
+            </div>
+            <div>
+              <label>Initial Egg Count</label>
+              <div class="egg-stepper">
+                <button type="button" class="btn-minus" onclick="stepNewCount(-1)">−</button>
+                <span class="egg-count-display" id="newEggCount">12</span>
+                <button type="button" class="btn-plus" onclick="stepNewCount(1)">+</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="customDaysBox" class="form-grid custom-days hidden">
+            <div>
+              <label>Scanning / Candling Day</label>
+              <input type="number" id="customScanDay" value="7" min="1" />
+            </div>
+            <div>
+              <label>Stop Turning Day (Lockdown)</label>
+              <input type="number" id="customStopDay" value="18" min="1" />
+            </div>
+            <div>
+              <label>Expected Hatch Day</label>
+              <input type="number" id="customHatchDay" value="21" min="1" />
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="btn btn-primary" onclick="startBatch()">Start Incubator</button>
+          </div>
+        `;
+      } else {
+        const elapsed = daysElapsed(data.startDate);
+        const isTurningActive = elapsed < data.stopDay;
+        const logHtml = (data.logs || [])
+          .slice()
+          .reverse()
+          .map(l => `<div class="log-item">${l}</div>`)
+          .join('') || '<div class="log-item">No adjustments yet.</div>';
+
+        panel.innerHTML = `
+          <div class="panel-header">
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+              <h2>${inc.name} (${data.eggType === 'chicken' ? 'Chicken' : 'Custom'})</h2>
+              <span class="status-badge" style="background:#fef3c7;color:#92400e;border:1px solid #f59e0b;"><span class="siren">🚨</span> ACTIVE — Day ${elapsed + 1}</span>
+            </div>
+            <button class="btn btn-secondary" onclick="selectedId=null;render();">Close</button>
+          </div>
+
+          <div style="margin:18px 0;">
+            <label>Current Eggs Remaining (Started with ${data.initialCount})</label>
+            <div class="egg-stepper">
+              <button type="button" class="btn-minus" onclick="adjustEggs(-1)">−</button>
+              <span class="egg-count-display" id="activeEggCount">${data.currentCount}</span>
+              <button type="button" class="btn-plus" onclick="adjustEggs(1)">+</button>
+            </div>
+            <div style="font-size:0.84rem;color:#64748b;margin-top:8px;">
+              Use − to remove infertile eggs on scanning day or spoiled eggs anytime.
+            </div>
+          </div>
+
+          <div class="dates-grid">
+            <div class="date-box">
+              <div class="label">Start Date</div>
+              <div class="value">${addDays(data.startDate, 0)}</div>
+              <div class="sub">Day 0</div>
+            </div>
+            <div class="date-box">
+              <div class="label">Scanning / Candling Date</div>
+              <div class="value">${addDays(data.startDate, data.scanDay)}</div>
+              <div class="sub">Day ${data.scanDay}</div>
+            </div>
+            <div class="date-box">
+              <div class="label">Stop Turning (Lockdown)</div>
+              <div class="value">${addDays(data.startDate, data.stopDay)}</div>
+              <div class="sub">${isTurningActive ? 'Keep turning daily' : 'STOP turning eggs'}</div>
+            </div>
+            <div class="date-box">
+              <div class="label">Expected Hatch Date</div>
+              <div class="value">${addDays(data.startDate, data.hatchDay)}</div>
+              <div class="sub">Day ${data.hatchDay}</div>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="btn btn-purple" onclick="openHatchModal()">Finish & Record Hatch</button>
+            <button class="btn btn-danger" onclick="turnOffIncubator()">Cancel / Clear Batch</button>
+          </div>
+
+          <div class="log-section">
+            <label>Egg Count History</label>
+            <div class="log-list">${logHtml}</div>
+          </div>
+        `;
+      }
+    }
+
+    function renderSummary() {
+      const container = document.getElementById('summaryContent');
+      const totalBadge = document.getElementById('totalChicksBadge');
+      const history = state.history || [];
+
+      const totalHatched = history.reduce((sum, item) => sum + Number(item.hatched || 0), 0);
+      totalBadge.textContent = `Total Hatched: ${totalHatched} Chicks`;
+
+      if (history.length === 0) {
+        container.innerHTML = `<div class="empty-msg">No completed hatches yet. When a batch finishes, click <strong>"Finish & Record Hatch"</strong> inside an incubator to save it here.</div>`;
+        return;
+      }
+
+      const rows = history.slice().reverse().map(item => `
+        <tr>
+          <td>${addDays(item.hatchDate, 0)}</td>
+          <td><strong>${item.incubatorName}</strong></td>
+          <td>${item.eggType === 'chicken' ? 'Chicken' : 'Custom'}</td>
+          <td>${item.initialEggs} → ${item.remainingEggs}</td>
+          <td style="color:#16a34a;font-weight:800;">${item.hatched} Chicks</td>
+        </tr>
+      `).join('');
+
+      container.innerHTML = `
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Hatch Date</th>
+                <th>Incubator</th>
+                <th>Type</th>
+                <th>Eggs (Start → Kept)</th>
+                <th>Hatched</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function toggleCustomDays() {
+      const type = document.getElementById('newEggType').value;
+      document.getElementById('customDaysBox').classList.toggle('hidden', type !== 'custom');
+    }
+
+    function stepNewCount(delta) {
+      const el = document.getElementById('newEggCount');
+      el.textContent = Math.max(1, Number(el.textContent) + delta);
+      popElement(el);
+    }
+
+    function startBatch() {
+      const eggType = document.getElementById('newEggType').value;
+      const startDate = document.getElementById('newStartDate').value;
+      const count = Number(document.getElementById('newEggCount').textContent);
+
+      const scanDay = eggType === 'chicken' ? 7 : Number(document.getElementById('customScanDay').value);
+      const stopDay = eggType === 'chicken' ? 18 : Number(document.getElementById('customStopDay').value);
+      const hatchDay = eggType === 'chicken' ? 21 : Number(document.getElementById('customHatchDay').value);
+
+      state.incubators[selectedId] = {
+        active: true,
+        eggType,
+        startDate,
+        initialCount: count,
+        currentCount: count,
+        scanDay,
+        stopDay,
+        hatchDay,
+        logs: [`${formatToday()}: Started batch with ${count} eggs`]
+      };
+
+      saveData();
+      render();
+    }
+
+    function adjustEggs(delta) {
+      const data = state.incubators[selectedId];
+      if (!data || !data.active) return;
+      const next = Math.max(0, data.currentCount + delta);
+      if (next === data.currentCount) return;
+
+      const reason = delta < 0
+        ? (prompt('Reason for removing egg? (e.g. Infertile, Spoiled)', 'Infertile / Spoiled') || 'Removed')
+        : 'Added egg';
+
+      data.currentCount = next;
+      data.logs = data.logs || [];
+      data.logs.push(`${formatToday()}: ${delta > 0 ? '+' : ''}${delta} (${reason}) → ${next} left`);
+
+      saveData();
+      render();
+      popElement(document.getElementById('activeEggCount'));
+    }
+
+    function openHatchModal() {
+      const data = state.incubators[selectedId];
+      if (!data || !data.active) return;
+      document.getElementById('hatchCountInput').textContent = data.currentCount;
+      document.getElementById('hatchDateInput').value = new Date().toISOString().split('T')[0];
+      document.getElementById('hatchModal').classList.add('show');
+    }
+
+    function closeHatchModal() {
+      document.getElementById('hatchModal').classList.remove('show');
+    }
+
+    function stepHatchCount(delta) {
+      const el = document.getElementById('hatchCountInput');
+      el.textContent = Math.max(0, Number(el.textContent) + delta);
+      popElement(el);
+    }
+
+    function confirmHatch() {
+      const data = state.incubators[selectedId];
+      const inc = INCUBATORS.find(i => i.id === selectedId);
+      const hatched = Number(document.getElementById('hatchCountInput').textContent);
+      const hatchDate = document.getElementById('hatchDateInput').value;
+
+      state.history = state.history || [];
+      state.history.push({
+        hatchDate,
+        incubatorName: inc.name,
+        eggType: data.eggType,
+        initialEggs: data.initialCount,
+        remainingEggs: data.currentCount,
+        hatched
+      });
+
+      state.incubators[selectedId] = { active: false };
+      selectedId = null;
+      closeHatchModal();
+      saveData();
+      render();
+      switchView('summary');
+    }
+
+    function turnOffIncubator() {
+      if (!confirm('Clear this batch without saving to Hatch Summary?')) return;
+      state.incubators[selectedId] = { active: false };
+      selectedId = null;
+      saveData();
+      render();
+    }
+
+    function render() {
+      document.getElementById('todayDisplay').textContent = formatToday();
+      renderGrid();
+      renderPanel();
+      renderSummary();
+    }
+
+    render();
+  </script>
+</body>
+</html>
